@@ -2,6 +2,7 @@ package main
 
 import (
 	"log/slog"
+	"os"
 	"sync/atomic"
 
 	"wacalls/internal/voip/media"
@@ -38,6 +39,9 @@ func NewBridge(offerSDP string, log *slog.Logger) (*Bridge, string, error) {
 	// updates accept one published port at a time.
 	if err := settings.SetEphemeralUDPPortRange(40000, 40000); err != nil {
 		return nil, "", err
+	}
+	if publicIP := os.Getenv("WACALLS_PUBLIC_IP"); publicIP != "" {
+		settings.SetNAT1To1IPs([]string{publicIP}, webrtc.ICECandidateTypeHost)
 	}
 	api := webrtc.NewAPI(webrtc.WithSettingEngine(settings))
 	pc, err := api.NewPeerConnection(webrtc.Configuration{
