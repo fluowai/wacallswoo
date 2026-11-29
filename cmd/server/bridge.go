@@ -1,8 +1,7 @@
-package main
+﻿package main
 
 import (
 	"log/slog"
-	"os"
 	"sync/atomic"
 
 	"wacalls/internal/voip/media"
@@ -34,14 +33,7 @@ type Bridge struct {
 }
 
 func NewBridge(offerSDP string, log *slog.Logger) (*Bridge, string, error) {
-	settings := webrtc.SettingEngine{}
-	if publicIP := os.Getenv("WACALLS_PUBLIC_IP"); publicIP != "" {
-		settings.SetNAT1To1IPs([]string{publicIP}, webrtc.ICECandidateTypeHost)
-	}
-	api := webrtc.NewAPI(webrtc.WithSettingEngine(settings))
-	pc, err := api.NewPeerConnection(webrtc.Configuration{
-		ICEServers: []webrtc.ICEServer{{URLs: []string{"stun:stun.l.google.com:19302"}}},
-	})
+	pc, err := webrtc.NewPeerConnection(webrtc.Configuration{})
 	if err != nil {
 		return nil, "", err
 	}
@@ -67,7 +59,7 @@ func NewBridge(offerSDP string, log *slog.Logger) (*Bridge, string, error) {
 	})
 
 	pc.OnICEConnectionStateChange(func(s webrtc.ICEConnectionState) {
-		log.Info("browser ice state", "state", s.String())
+		log.Debug("browser ice state", "state", s.String())
 		if s == webrtc.ICEConnectionStateFailed || s == webrtc.ICEConnectionStateClosed {
 			if br.OnTerminalICE != nil {
 				br.OnTerminalICE()
