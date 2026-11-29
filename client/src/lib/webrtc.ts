@@ -18,6 +18,17 @@ export type OpenCall = {
   close: () => void;
 };
 
+const getIceServers = async (): Promise<RTCIceServer[]> => {
+  try {
+    const response = await fetch("/api/ice-config", { cache: "no-store" });
+    if (response.ok) {
+      const data = (await response.json()) as { iceServers?: RTCIceServer[] };
+      if (Array.isArray(data.iceServers) && data.iceServers.length > 0) return data.iceServers;
+    }
+  } catch {}
+  return [{ urls: "stun:stun.l.google.com:19302" }];
+};
+
 export const openCall = async (
   sid: string,
   callId: string,
@@ -41,9 +52,7 @@ export const openCall = async (
       : false,
   });
 
-  const pc = new RTCPeerConnection({
-    iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-  });
+  const pc = new RTCPeerConnection({ iceServers: await getIceServers() });
   const audio = await setupAudioChannel(pc, localStream);
   const video = setupVideoChannel(pc, localStream, wantVideo);
 

@@ -44,9 +44,13 @@ func NewBridge(offerSDP string, log *slog.Logger) (*Bridge, string, error) {
 		settings.SetNAT1To1IPs([]string{publicIP}, webrtc.ICECandidateTypeHost)
 	}
 	api := webrtc.NewAPI(webrtc.WithSettingEngine(settings))
-	pc, err := api.NewPeerConnection(webrtc.Configuration{
-		ICEServers: []webrtc.ICEServer{{URLs: []string{"stun:stun.l.google.com:19302"}}},
-	})
+	iceServers := []webrtc.ICEServer{{URLs: []string{"stun:stun.l.google.com:19302"}}}
+	if turnURL := os.Getenv("WACALLS_TURN_URL"); turnURL != "" {
+		iceServers = append(iceServers, webrtc.ICEServer{
+			URLs: []string{turnURL}, Username: os.Getenv("WACALLS_TURN_USERNAME"), Credential: os.Getenv("WACALLS_TURN_PASSWORD"),
+		})
+	}
+	pc, err := api.NewPeerConnection(webrtc.Configuration{ICEServers: iceServers})
 	if err != nil {
 		return nil, "", err
 	}

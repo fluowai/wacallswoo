@@ -16,6 +16,7 @@ func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /api/sessions", s.handleSessionList)
+	mux.HandleFunc("GET /api/ice-config", handleICEConfig)
 	mux.HandleFunc("POST /api/sessions", s.handleSessionCreate)
 	mux.HandleFunc("DELETE /api/sessions/{sid}", s.handleSessionDelete)
 	mux.HandleFunc("POST /api/sessions/{sid}/logout", s.handleSessionLogout)
@@ -35,6 +36,18 @@ func (s *server) routes() http.Handler {
 		}
 	}
 	return withCORS(mux)
+}
+
+func handleICEConfig(w http.ResponseWriter, r *http.Request) {
+	servers := []map[string]any{{"urls": "stun:stun.l.google.com:19302"}}
+	if turnURL := os.Getenv("WACALLS_TURN_URL"); turnURL != "" {
+		servers = append(servers, map[string]any{
+			"urls":       turnURL,
+			"username":   os.Getenv("WACALLS_TURN_USERNAME"),
+			"credential": os.Getenv("WACALLS_TURN_PASSWORD"),
+		})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"iceServers": servers})
 }
 
 func withCORS(h http.Handler) http.Handler {
