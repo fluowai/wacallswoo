@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Disc3, Phone, Video } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,11 @@ export const Dialer = ({ sid }: { sid: string }) => {
   const [video, setVideo] = useState(false);
   const micId = useDevices((s) => s.micId);
   const startCall = useStartCall(sid, micId);
+
+  useEffect(() => {
+    const requestedPhone = new URLSearchParams(window.location.search).get("phone");
+    if (requestedPhone) setPhone(requestedPhone);
+  }, []);
 
   const submit = () => {
     if (!phone.trim() || startCall.isPending) return;
