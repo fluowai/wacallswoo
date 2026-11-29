@@ -159,6 +159,12 @@ func (s *Session) handleEvent(rawEvt any) {
 		s.setAuth(AuthSnapshot{State: "open", Paired: true})
 	case *events.LoggedOut:
 		s.setAuth(AuthSnapshot{State: "logged_out", Paired: false})
+	case *events.ConnectFailure:
+		s.log.Error("WhatsApp connection rejected", "reason", evt.Reason.String(), "message", evt.Message)
+	case *events.ClientOutdated:
+		s.log.Error("WhatsApp client outdated")
+	case *events.StreamError:
+		s.log.Error("WhatsApp stream error", "code", evt.Code)
 	case *events.CallOffer:
 		s.onIncomingOffer(ctx, evt)
 	case *events.CallAccept:
@@ -209,9 +215,13 @@ func (s *Session) startPairing(ctx context.Context) error {
 				}
 				s.setAuth(AuthSnapshot{State: "open", Paired: true})
 			case "timeout":
+				s.log.Warn("QR pairing channel timed out before pairing")
 				s.setAuth(AuthSnapshot{State: "logged_out", Paired: false})
+			case "error":
+				s.log.Error("QR pairing channel failed", "error", evt.Error)
 			}
 		}
+		s.log.Warn("QR pairing channel closed before pairing")
 	}()
 	return nil
 }
