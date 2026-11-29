@@ -41,7 +41,9 @@ export const openCall = async (
       : false,
   });
 
-  const pc = new RTCPeerConnection({ iceServers: [] });
+  const pc = new RTCPeerConnection({
+    iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+  });
   const audio = await setupAudioChannel(pc, localStream);
   const video = setupVideoChannel(pc, localStream, wantVideo);
 

@@ -7,6 +7,11 @@ import { ThemeToggle } from "./ThemeToggle";
 
 export const AppShell = ({ children }: { children: ReactNode }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const embedded = new URLSearchParams(window.location.search).get("embed") === "1";
+
+  if (embedded) {
+    return <main className="min-h-screen bg-background px-4 py-6 sm:px-6">{children}</main>;
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
