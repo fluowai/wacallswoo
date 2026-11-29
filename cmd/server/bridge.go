@@ -33,7 +33,14 @@ type Bridge struct {
 }
 
 func NewBridge(offerSDP string, log *slog.Logger) (*Bridge, string, error) {
-	pc, err := webrtc.NewPeerConnection(webrtc.Configuration{
+	settings := webrtc.SettingEngine{}
+	// Keep browser-to-container media ports inside the UDP range published by
+	// the Swarm service. Without this, ICE advertises random container ports.
+	if err := settings.SetEphemeralUDPPortRange(40000, 40100); err != nil {
+		return nil, "", err
+	}
+	api := webrtc.NewAPI(webrtc.WithSettingEngine(settings))
+	pc, err := api.NewPeerConnection(webrtc.Configuration{
 		ICEServers: []webrtc.ICEServer{{URLs: []string{"stun:stun.l.google.com:19302"}}},
 	})
 	if err != nil {
