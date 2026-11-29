@@ -1,4 +1,4 @@
-﻿package signaling
+package signaling
 
 import (
 	"encoding/base64"
